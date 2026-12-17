@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>නැකත් ඔරලෝසුව</title>
+<style>
+:root{--bg:#12101c;--card:#1d1a2c;--card2:#262238;--ink:#f1ecff;--mut:#a69fc2;--gold:#f2c14e;--good:#5fd39a;--bad:#ff7a7a;--line:#383252}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Sinhala","Iskoola Pota",sans-serif;font-size:16px;padding-bottom:78px}
+header{padding:18px 16px 8px}
+header h1{margin:0;font-size:22px;color:var(--gold)}
+header .sub{color:var(--mut);font-size:13px;margin-top:2px}
+.card{background:var(--card);margin:10px 12px;border-radius:14px;padding:14px}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);gap:10px}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--mut);font-size:14px;flex:0 0 auto}
+.row .v{text-align:right;font-weight:600}
+.row .v small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.big{font-size:26px;font-weight:700;color:var(--gold)}
+.rahu{background:linear-gradient(135deg,#4a1f2e,#2a1730);border:1px solid #6b2a42}
+.rahu .now{color:var(--bad);font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d0b15;border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 2px 11px;font:inherit;font-size:12.5px}
+nav button .i{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:var(--gold)}
+.tab{display:none}.tab.on{display:block}
+label{display:block;color:var(--mut);font-size:13.5px;margin:10px 0 4px}
+input,select{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
+.two{display:flex;gap:8px}.two>*{flex:1}
+.btn{display:block;width:100%;margin-top:14px;background:var(--gold);color:#221a00;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;font-size:16px}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.datebar{display:flex;gap:8px;align-items:center;margin:0 12px}
+.datebar button{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:10px 14px;font-size:18px}
+.datebar input{flex:1;text-align:center}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12.5px;font-weight:700}
+.pill.g{background:#1c3b2c;color:var(--good)}.pill.b{background:#4a2026;color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:400;font-size:13px}
+.apala{padding:10px 12px;border-radius:10px;background:#3a1d24;color:#ffd0d0;margin:6px 0;font-weight:600}
+.okbox{padding:10px 12px;border-radius:10px;background:#183326;color:#c8f5dc;margin:6px 0}
+.bar{height:8px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.dasha{padding:10px 0;border-bottom:1px solid var(--line)}
+.dasha.cur{background:#2c2540;border-radius:10px;padding:10px;border:0}
+.dasha .t{display:flex;justify-content:space-between}
+.subs{display:none;margin-top:8px;font-size:14px}
+.dasha.open .subs{display:block}
+.subs div{display:flex;justify-content:space-between;padding:4px 0;color:var(--mut)}
+.subs div.cur{color:var(--gold);font-weight:700}
+.note{color:var(--mut);font-size:12.5px;line-height:1.5}
+svg text{font-family:inherit}
+.empty{text-align:center;color:var(--mut);padding:24px 10px}
+</style>
+</head>
+<body>
+<header><h1>🪔 නැකත් ඔරලෝසුව</h1><div class="sub" id="hdrSub"></div></header>
+
+<!-- ===== TODAY ===== -->
+<section class="tab on" id="t-today">
+  <div class="datebar">
+    <button onclick="shiftDay(-1)">‹</button>
+    <input type="date" id="pDate" onchange="renderToday()">
+    <button onclick="shiftDay(1)">›</button>
+  </div>
+  <div class="card rahu" id="rahuCard"></div>
+  <div class="card"><h2>පංචාංගය</h2><div id="panch"></div></div>
+  <div class="card"><h2>ස්ථානය</h2>
+    <select id="placeToday" onchange="savePlaceToday()"></select>
+    <p class="note">හිරු උදාව, බැසීම සහ රාහු කාලය ස්ථානය අනුව ටිකක් වෙනස් වෙනවා.</p>
+  </div>
+</section>
+
+<!-- ===== MY CHART ===== -->
+<section class="tab" id="t-me">
+  <div class="card" id="birthForm"><h2>මගේ උපන් විස්තර</h2>
+    <label>නම</label><input id="bName" placeholder="නම">
+    <label>උපන් දිනය</label><input type="date" id="bDate">
+    <label>උපන් වේලාව</label>
+    <div class="two">
+      <select id="bHour"></select><select id="bMin"></select><select id="bAmpm"><option value="AM">පෙ.ව.</option><option value="PM">ප.ව.</option></select>
+    </div>
+    <label>උපන් ස්ථානය (දිස්ත්‍රික්කය)</label><select id="bPlace"></select>
+    <button class="btn" onclick="saveBirth()">සුරකින්න</button>
+  </div>
+  <div id="meOut"></div>
+</section>
+
+<!-- ===== DASHA ===== -->
+<section class="tab" id="t-dasha"><div id="dashaOut"></div></section>
+
+<!-- ===== GOCHARA ===== -->
+<section class="tab" id="t-goch"><div id="gochOut"></div></section>
+
+<div class="card"><p class="note">මේ ඇප් එක සාම්ප්‍රදායික ජ්‍යොතිෂ ක්‍රම (ලාහිරී අයනාංශය, විංශෝත්තරී දශා) අනුව ගණනය කරනවා. ලිත් / පංචාංග පොත් අතර මිනිත්තු කිහිපයක වෙනස් තිබිය හැකියි. ජ්‍යොතිෂය විද්‍යාත්මකව සනාථ වූවක් නොවේ — වැදගත් තීරණ සඳහා එය පමණක් පදනම් කරගන්න එපා.</p></div>
+
+<nav>
+  <button class="on" data-t="today"><span class="i">☀️</span>අද</button>
+  <button data-t="me"><span class="i">🪐</span>කේන්දරය</button>
+  <button data-t="dasha"><span class="i">⏳</span>දශා</button>
+  <button data-t="goch"><span class="i">⚠️</span>ග්‍රහ අපල</button>
+</nav>
+
+<script src="astronomy.browser.min.js"></script>
+<script src="engine.js"></script>
+<script>
+const J = window.Jyotisha, SL = J.SL;
+const PLACES = [
+ ['කොළඹ',6.93,79.85],['ගම්පහ',7.09,79.99],['කළුතර',6.58,79.96],['මහනුවර',7.29,80.63],['මාතලේ',7.47,80.62],
+ ['නුවරඑළිය',6.97,80.77],['ගාල්ල',6.03,80.22],['මාතර',5.95,80.54],['හම්බන්තොට',6.12,81.12],['යාපනය',9.66,80.02],
+ ['කිලිනොච්චිය',9.39,80.40],['මන්නාරම',8.98,79.90],['වවුනියාව',8.75,80.50],['මුලතිව්',9.27,80.81],['මඩකලපුව',7.71,81.69],
+ ['අම්පාර',7.30,81.67],['ත්‍රිකුණාමලය',8.59,81.21],['කුරුණෑගල',7.49,80.36],['පුත්තලම',8.03,79.83],['අනුරාධපුරය',8.31,80.40],
+ ['පොළොන්නරුව',7.94,81.00],['බදුල්ල',6.99,81.06],['මොණරාගල',6.87,81.35],['රත්නපුරය',6.68,80.40],['කෑගල්ල',7.25,80.35]];
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ---- formatting (Sri Lanka time, 12-hour) ----
+const SLT = 330 * 60000;
+function sl(d) { return new Date(d.getTime() + SLT); }
+function hm(d) {
+  if (!d) return '—';
+  const x = sl(d); let h = x.getUTCHours(), m = x.getUTCMinutes();
+  const ap = h < 12 ? 'පෙ.ව.' : 'ප.ව.'; h = h % 12 || 12;
+  return ap + ' ' + h + ':' + String(m).padStart(2, '0');
+}
+const MON = ['ජන', 'පෙබ', 'මාර්තු', 'අප්‍රේල්', 'මැයි', 'ජූනි', 'ජූලි', 'අගෝ', 'සැප්', 'ඔක්', 'නොවැ', 'දෙසැ'];
+function ymd(d) { const x = sl(d); return x.getUTCFullYear() + ' ' + MON[x.getUTCMonth()] + ' ' + x.getUTCDate(); }
+function endText(end, ref) {
+  if (!end) return '';
+  const sameDay = sl(end).getUTCDate() === sl(ref).getUTCDate();
+  return (sameDay ? '' : 'හෙට ') + hm(end) + ' දක්වා';
+}
+function todayStr() { const x = sl(new Date()); return x.toISOString().slice(0, 10); }
+
+// ---- tabs ----
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 't-' + b.dataset.t));
+  window.scrollTo(0, 0);
+  if (b.dataset.t === 'dasha') renderDasha();
+  if (b.dataset.t === 'goch') renderGoch();
+});
+
+function fillPlaces(sel, idx) { sel.innerHTML = PLACES.map((p, i) => `<option value="${i}">${p[0]}</option>`).join(''); sel.value = idx; }
+
+// ================= TODAY =================
+function shiftDay(n) {
+  const el = document.getElementById('pDate'); const d = new Date(el.value + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n); el.value = d.toISOString().slice(0, 10); renderToday();
+}
+function savePlaceToday() { store.set('placeToday', +document.getElementById('placeToday').value); renderToday(); }
+function renderToday() {
+  const [y, m, d] = document.getElementById('pDate').value.split('-').map(Number);
+  const pl = PLACES[store.get('placeToday', 13)];
+  const p = J.panchanga(y, m, d, pl[1], pl[2]);
+  const isToday = document.getElementById('pDate').value === todayStr();
+  let now = '';
+  if (isToday && p.rahu) {
+    const t = Date.now();
+    if (t >= p.rahu.start && t < p.rahu.end) now = '<div class="now">⚠️ දැන් රාහු කාලය යි</div>';
+    else if (t < p.rahu.start) now = '<div class="note">තව ' + mins(p.rahu.start - t) + 'කින් පටන් ගන්නවා</div>';
+    else now = '<div class="note">අද රාහු කාලය ඉවරයි</div>';
+  }
+  document.getElementById('rahuCard').innerHTML =
+    `<h2>රාහු කාලය · ${p.weekday}</h2><div class="big">${hm(p.rahu && p.rahu.start)} – ${hm(p.rahu && p.rahu.end)}</div>${now}`;
+  const sr = p.sunrise || new Date();
+  document.getElementById('panch').innerHTML = [
+    ['දිනය', `${p.weekday}`],
+    ['හිරු උදාව / බැසීම', `${hm(p.sunrise)} / ${hm(p.sunset)}`],
+    ['තිථිය', `${p.tithi.name}<small>${p.tithi.paksha} · ${endText(p.tithi.end, sr)}</small>`],
+    ['නැකත (නක්ෂත්‍රය)', `${p.nakshatra.name}<small>${endText(p.nakshatra.end, sr)}</small>`],
+    ['යෝගය', `${p.yoga.name}<small>${endText(p.yoga.end, sr)}</small>`],
+    ['කරණය', `${p.karana.name}<small>${endText(p.karana.end, sr)}</small>`],
+    ['චන්ද්‍රයා ඉන්න රාශිය', p.moonRashi],
+  ].map(r => `<div class="row"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('');
+}
+function mins(ms) { const m = Math.round(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' පැය ' + (m % 60) + ' මිනිත්තු' : m + ' මිනිත්තු'; }
+
+// ================= BIRTH / CHART =================
+function birth() { return store.get('birth', null); }
+function natalNow() {
+  const b = birth(); if (!b) return null;
+  const pl = PLACES[b.place];
+  return J.natal({ y: b.y, m: b.m, d: b.d, hh: b.hh, mi: b.mi, lat: pl[1], lon: pl[2] });
+}
+function initForm() {
+  const h = document.getElementById('bHour'), mi = document.getElementById('bMin');
+  h.innerHTML = Array.from({ length: 12 }, (_, i) => `<option>${i + 1}</option>`).join('');
+  mi.innerHTML = Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, '0')}</option>`).join('');
+  fillPlaces(document.getElementById('bPlace'), 23);
+  const b = birth();
+  if (b) {
+    document.getElementById('bName').value = b.name || '';
+    document.getElementById('bDate').value = `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`;
+    h.value = (b.hh % 12) || 12; mi.value = b.mi; document.getElementById('bAmpm').value = b.hh < 12 ? 'AM' : 'PM';
+    document.getElementById('bPlace').value = b.place;
+  }
+}
+function saveBirth() {
+  const dv = document.getElementById('bDate').value;
+  if (!dv) { alert('උපන් දිනය දාන්න'); return; }
+  const [y, m, d] = dv.split('-').map(Number);
+  let hh = +document.getElementById('bHour').value % 12;
+  if (document.getElementById('bAmpm').value === 'PM') hh += 12;
+  store.set('birth', { name: document.getElementById('bName').value.trim(), y, m, d, hh, mi: +document.getElementById('bMin').value, place: +document.getElementById('bPlace').value });
+  store.set('formOpen', false);
+  renderMe(); updateHdr();
+}
+function editBirth() { store.set('formOpen', true); renderMe(); }
+
+const ORDER = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
+const SHORT = { Sun: 'රවි', Moon: 'චන්', Mars: 'කුජ', Mercury: 'බුධ', Jupiter: 'ගුරු', Venus: 'සිකු', Saturn: 'සෙන', Rahu: 'රාහු', Ketu: 'කේතු' };
+
+function chartSVG(lagnaRashi, pos) {
+  // North-Indian / Sri Lankan diamond chart: house 1 at top, counter-clockwise
+  const S = 300, c = S / 2;
+  const centers = [[150, 75], [75, 35], [35, 75], [75, 150], [35, 225], [75, 265], [150, 225], [225, 265], [265, 225], [225, 150], [265, 75], [225, 35]];
+  const houses = Array.from({ length: 12 }, () => []);
+  for (const b of ORDER) { const h = (pos[b].rashi - lagnaRashi + 12) % 12; houses[h].push(SHORT[b] + (pos[b].retro ? '*' : '')); }
+  let s = `<svg viewBox="0 0 ${S} ${S}" width="100%" style="max-width:360px;display:block;margin:auto">
+  <rect x="1" y="1" width="${S - 2}" height="${S - 2}" fill="#191527" stroke="#f2c14e" stroke-width="2"/>
+  <line x1="0" y1="0" x2="${S}" y2="${S}" stroke="#f2c14e"/><line x1="${S}" y1="0" x2="0" y2="${S}" stroke="#f2c14e"/>
+  <polygon points="${c},1 ${S - 1},${c} ${c},${S - 1} 1,${c}" fill="none" stroke="#f2c14e"/>`;
+  centers.forEach(([x, y], h) => {
+    const r = (lagnaRashi + h) % 12 + 1;
+    const n = houses[h].length, top = y + 6 - (n - 1) * 7.5;
+    s += `<text x="${x}" y="${top - 14}" fill="#7d74a3" font-size="10" text-anchor="middle">${r}</text>`;
+    if (h === 0) s += `<text x="${x}" y="${top - 27}" fill="#f2c14e" font-size="11" text-anchor="middle">ලග්නය</text>`;
+    houses[h].forEach((t, i) => {
+      const yy = top + i * 15 + 4;
+      s += `<text x="${x}" y="${yy}" fill="#f1ecff" font-size="13" font-weight="700" text-anchor="middle">${t}</text>`;
+    });
+  });
+  return s + '</svg>';
+}
+
+function renderMe() {
+  initForm();
+  const b = birth();
+  const showForm = !b || store.get('formOpen', false);
+  document.getElementById('birthForm').style.display = showForm ? 'block' : 'none';
+  const out = document.getElementById('meOut');
+  if (!b) { out.innerHTML = ''; return; }
+  if (showForm) { out.innerHTML = ''; return; }
+  const n = natalNow();
+  const moon = n.pos.Moon;
+  let rows = ORDER.map(k => {
+    const p = n.pos[k];
+    return `<tr><td>${SL.graha[k]}${p.retro ? ' <span class="pill b">වක්‍ර</span>' : ''}</td><td>${SL.rashi[p.rashi]}</td><td>${p.deg.toFixed(1)}°</td><td>${SL.nak[p.nak]}</td></tr>`;
+  }).join('');
+  out.innerHTML = `
+  <div class="card"><h2>${b.name ? b.name + 'ගේ ' : ''}කේන්දරය</h2>
+    <div class="row"><span class="k">උපන්</span><span class="v">${b.y}-${b.m}-${b.d} · ${hm(n.utc)}<small>${PLACES[b.place][0]}${n.offsetMin !== 330 ? ' · එවකට ශ්‍රී ලංකා වේලාව UTC+' + (n.offsetMin / 60) : ''}</small></span></div>
+    <div class="row"><span class="k">ලග්නය</span><span class="v">${SL.rashi[n.lagnaRashi]}<small>${(n.lagna % 30).toFixed(1)}°</small></span></div>
+    <div class="row"><span class="k">ජන්ම රාශිය (චන්ද්‍ර)</span><span class="v">${SL.rashi[moon.rashi]}</span></div>
+    <div class="row"><span class="k">ජන්ම නැකත</span><span class="v">${SL.nak[moon.nak]}</span></div>
+    <div style="margin-top:12px">${chartSVG(n.lagnaRashi, n.pos)}</div>
+    <p class="note" style="text-align:center">* = වක්‍ර ග්‍රහයා</p>
+    <button class="btn ghost" onclick="editBirth()">විස්තර වෙනස් කරන්න</button>
+  </div>
+  <div class="card"><h2>ග්‍රහ පිහිටීම්</h2><table><tr><th>ග්‍රහයා</th><th>රාශිය</th><th>අංශක</th><th>නැකත</th></tr>${rows}</table></div>`;
+}
+
+// ================= DASHA =================
+function needBirth(el) { el.innerHTML = `<div class="card empty">මුලින්ම <b>කේන්දරය</b> ටැබ් එකේ උපන් විස්තර දාන්න.<button class="btn" onclick="document.querySelector('[data-t=me]').click()">උපන් විස්තර දාන්න</button></div>`; }
+function renderDasha() {
+  const el = document.getElementById('dashaOut'); const n = natalNow(); if (!n) return needBirth(el);
+  const now = Date.now();
+  const cur = n.dasha.list.find(d => now >= d.start && now < d.end);
+  const curSub = cur && cur.subs.find(s => now >= s.start && now < s.end);
+  const pct = cur ? (now - cur.start) / (cur.end - cur.start) * 100 : 0;
+  let h = '';
+  if (cur) h += `<div class="card"><h2>දැන් ගෙවෙන දශාව</h2>
+    <div class="big">${SL.graha[cur.lord]} මහා දශාව</div>
+    <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+    <div class="note">${ymd(cur.start)} සිට ${ymd(cur.end)} දක්වා (අවුරුදු ${cur.years})</div>
+    ${curSub ? `<div class="row" style="margin-top:8px"><span class="k">අන්තර් දශාව</span><span class="v">${SL.graha[curSub.lord]}<small>${ymd(curSub.start)} – ${ymd(curSub.end)}</small></span></div>` : ''}
+  </div>`;
+  h += `<div class="card"><h2>සියලු මහා දශා</h2><p class="note">ජන්ම නැකත ${n.dasha.nakshatra}. දශාවක් එබුවම අන්තර් දශා පෙනේවි.</p>`;
+  for (const d of n.dasha.list) {
+    if (d.end < n.utc) continue;
+    const isCur = d === cur;
+    h += `<div class="dasha ${isCur ? 'cur open' : ''}" onclick="this.classList.toggle('open')">
+      <div class="t"><b>${SL.graha[d.lord]}</b><span class="note">${ymd(d.start < n.utc ? n.utc : d.start)} – ${ymd(d.end)}</span></div>
+      <div class="subs">${d.subs.filter(s => s.end > n.utc).map(s => `<div class="${now >= s.start && now < s.end ? 'cur' : ''}"><span>${SL.graha[d.lord]} / ${SL.graha[s.lord]}</span><span>${ymd(s.start < n.utc ? n.utc : s.start)} – ${ymd(s.end)}</span></div>`).join('')}</div>
+    </div>`;
+  }
+  el.innerHTML = h + '</div>';
+}
+
+// ================= GOCHARA =================
+function renderGoch() {
+  const el = document.getElementById('gochOut'); const n = natalNow(); if (!n) return needBirth(el);
+  const t = Astronomy.MakeTime(new Date());
+  const g = J.gochara(n.pos.Moon.rashi, n.lagnaRashi, t);
+  let h = `<div class="card"><h2>දැන් තියෙන ග්‍රහ අපල</h2>
+    <p class="note">ජන්ම රාශිය <b>${SL.rashi[n.pos.Moon.rashi]}</b> අනුව (ලග්නය ${SL.rashi[n.lagnaRashi]}).</p>`;
+  h += g.special.length ? g.special.map(s => `<div class="apala">⚠️ ${s}</div>`).join('') : '<div class="okbox">✅ දැනට ප්‍රධාන සෙනසුරු / ගුරු / රාහු අපලයක් නැහැ.</div>';
+  h += '</div>';
+  h += `<div class="card"><h2>ග්‍රහ ගෝචරය (අද)</h2><table><tr><th>ග්‍රහයා</th><th>රාශිය</th><th>රාශියෙන්</th><th>ඵලය</th></tr>`;
+  for (const r of g.rows) {
+    h += `<tr><td>${SL.graha[r.body]}${r.retro ? ' <span class="pill b">වක්‍ර</span>' : ''}</td><td>${SL.rashi[r.rashi]}</td><td>${r.house} වැන්නේ</td><td><span class="pill ${r.good ? 'g' : 'b'}">${r.good ? 'සුබ' : 'අසුබ'}</span></td></tr>`;
+  }
+  h += `</table><p class="note">“රාශියෙන්” = ඔයාගේ ජන්ම රාශියේ සිට ග්‍රහයා ඉන්න ස්ථානය.</p></div>`;
+  h += `<div class="card"><h2>ඊළඟ රාශි මාරු</h2>`;
+  for (const b of ['Saturn', 'Jupiter', 'Rahu']) {
+    const c = J.nextSignChange(b, t, b === 'Jupiter' ? 500 : 1100);
+    if (c) {
+      const hs = (c.to - n.pos.Moon.rashi + 12) % 12 + 1;
+      h += `<div class="row"><span class="k">${SL.graha[b]}</span><span class="v">${ymd(c.date)} → ${SL.rashi[c.to]}<small>එවිට ඔයාගේ රාශියෙන් ${hs} වැන්නේ</small></span></div>`;
+    }
+  }
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+function updateHdr() {
+  const b = birth(), x = sl(new Date());
+  document.getElementById('hdrSub').textContent = ymd(new Date()) + (b && b.name ? ' · ' + b.name : '');
+}
+
+// ---- start ----
+fillPlaces(document.getElementById('placeToday'), store.get('placeToday', 13));
+document.getElementById('pDate').value = todayStr();
+renderToday(); renderMe(); updateHdr();
+setInterval(() => { if (document.getElementById('t-today').classList.contains('on')) renderToday(); }, 60000);
+</script>
+</body>
+</html>
