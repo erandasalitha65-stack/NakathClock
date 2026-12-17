@@ -82,3 +82,119 @@
 
   root.Phala = { P, HOUSE, judge };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ================= Detailed judgement with optional factors =================
+(function (root) {
+  const Ph = root.Phala;
+  const LORD = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
+  const FR = {
+    Sun: { f: ['Moon', 'Mars', 'Jupiter'], e: ['Venus', 'Saturn'] },
+    Moon: { f: ['Sun', 'Mercury'], e: [] },
+    Mars: { f: ['Sun', 'Moon', 'Jupiter'], e: ['Mercury'] },
+    Mercury: { f: ['Sun', 'Venus'], e: ['Moon'] },
+    Jupiter: { f: ['Sun', 'Moon', 'Mars'], e: ['Mercury', 'Venus'] },
+    Venus: { f: ['Mercury', 'Saturn'], e: ['Sun', 'Moon'] },
+    Saturn: { f: ['Mercury', 'Venus'], e: ['Sun', 'Moon', 'Mars'] },
+    Rahu: { f: ['Venus', 'Saturn', 'Mercury'], e: ['Sun', 'Moon', 'Mars'] },
+    Ketu: { f: ['Venus', 'Saturn', 'Mercury'], e: ['Sun', 'Moon', 'Mars'] }
+  };
+  const ASPECT = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] };
+  const COMBUST = { Moon: 12, Mars: 17, Mercury: 14, Jupiter: 11, Venus: 10, Saturn: 15 };
+  const NAMES = { Sun: 'රවි', Moon: 'චන්ද්‍ර', Mars: 'කුජ', Mercury: 'බුධ', Jupiter: 'ගුරු', Venus: 'සිකුරු', Saturn: 'සෙනසුරු', Rahu: 'රාහු', Ketu: 'කේතු' };
+  const ALL = Object.keys(NAMES);
+
+  const FACTORS = [
+    ['house', 'ග්‍රහයා ඉන්න භාවය', 'ලග්නයේ සිට කීවෙනි ගෙයිද (සුබ ග්‍රහයන්ට කේන්ද්‍ර/ත්‍රිකෝණ හොඳයි, පාප ග්‍රහයන්ට 3, 6, 10, 11 හොඳයි)'],
+    ['dignity', 'උච්ච / නීච / ස්වක්ෂේත්‍ර', 'ග්‍රහයා ඉන්න රාශියේ බලය'],
+    ['friend', 'මිත්‍ර / සතුරු රාශිය', 'ග්‍රහයා ඉන්නේ තමන්ගේ මිතුරු ග්‍රහයෙකුගේ රාශියේද සතුරු ග්‍රහයෙකුගේ රාශියේද'],
+    ['lord', 'භාවාධිපතිත්වය', 'ග්‍රහයා අයිතිකාරයා වන ගෙවල් (1, 5, 9 හොඳයි; 6, 8, 12 අමාරුයි)'],
+    ['aspect', 'දෘෂ්ටි (බැලීම්)', 'වෙනත් ග්‍රහයන් මේ ග්‍රහයා දිහා බලනවද (සුබ ග්‍රහ දෘෂ්ටිය හොඳයි, පාප ග්‍රහ දෘෂ්ටිය අමාරුයි)'],
+    ['conj', 'එක්වීම් (යුති)', 'එකම රාශියේ එකට ඉන්න ග්‍රහයන්'],
+    ['combust', 'අස්තංගත වීම', 'රවියට ඉතා ළඟින් ඉන්න ග්‍රහයා බලය නැති කරගන්නවා'],
+    ['retro', 'වක්‍ර ගතිය', 'වක්‍ර ග්‍රහයාට අමතර බලයක් ඇතැයි සලකනවා'],
+    ['navamsa', 'නවාංශය (වර්ගෝත්තම, නවාංශ බලය)', 'නවාංශ කේන්දරයේ ග්‍රහයාගේ තත්වය'],
+    ['moonphase', 'චන්ද්‍ර පක්ෂ බලය', 'පුර පක්ෂයේ චන්ද්‍රයා සුබයි, අව පක්ෂයේ චන්ද්‍රයා දුර්වලයි'],
+    ['antar', 'මහා / අන්තර් දශා සම්බන්ධය', 'අන්තර් දශා අධිපති, මහා දශා අධිපතිගේ සිට 6, 8, 12 වැන්නේ නම් අමාරුයි']
+  ];
+  const DEFAULTS = Object.fromEntries(FACTORS.map(f => [f[0], true]));
+
+  function moonBenefic(n) { return ((n.pos.Moon.lon - n.pos.Sun.lon + 360) % 360) < 180; }
+  function isBenefic(n, b) { return b === 'Jupiter' || b === 'Venus' || b === 'Mercury' || (b === 'Moon' && moonBenefic(n)); }
+  const MALEFIC_STRUCT = { Sun: 1, Mars: 1, Saturn: 1, Rahu: 1, Ketu: 1 };
+
+  // n = natal object; opts = settings; maha = maha lord when judging an antar
+  function judgeFull(n, body, opts, maha) {
+    opts = Object.assign({}, DEFAULTS, opts || {});
+    const p = n.pos[body], r = p.rashi, house = (r - n.lagnaRashi + 12) % 12 + 1;
+    const items = []; const add = (on, v, t) => { if (on && v) items.push([v, t]); };
+
+    if (opts.house) {
+      const goodH = MALEFIC_STRUCT[body] ? [3, 6, 10, 11] : [1, 4, 5, 7, 9, 10, 11];
+      const hardH = MALEFIC_STRUCT[body] ? [8, 12] : [6, 8, 12];
+      if (goodH.includes(house)) add(1, 2, house + ' වැනි භාවය මේ ග්‍රහයාට හොඳ තැනක්');
+      if (hardH.includes(house)) add(1, -2, house + ' වැනි භාවය මේ ග්‍රහයාට අමාරු තැනක්');
+    }
+    const ex = { Sun: 0, Moon: 1, Mars: 9, Mercury: 5, Jupiter: 3, Venus: 11, Saturn: 6, Rahu: 1, Ketu: 7 }[body];
+    const own = { Sun: [4], Moon: [3], Mars: [0, 7], Mercury: [2, 5], Jupiter: [8, 11], Venus: [1, 6], Saturn: [9, 10], Rahu: [], Ketu: [] }[body];
+    let dignityHit = false;
+    if (opts.dignity) {
+      if (ex === r) { add(1, 2, 'උච්ච රාශියේ (ඉතා බලවත්)'); dignityHit = true; }
+      else if ((ex + 6) % 12 === r) { add(1, -2, 'නීච රාශියේ (දුර්වල)'); dignityHit = true; }
+      else if (own.includes(r)) { add(1, 1.5, 'ස්වක්ෂේත්‍රයේ (තමන්ගේම රාශියේ)'); dignityHit = true; }
+    }
+    if (opts.friend && !dignityHit) {
+      const L = LORD[r];
+      if (FR[body].f.includes(L)) add(1, 0.5, 'මිත්‍ර රාශියේ (' + NAMES[L] + 'ගේ රාශිය)');
+      else if (FR[body].e.includes(L)) add(1, -0.5, 'සතුරු රාශියේ (' + NAMES[L] + 'ගේ රාශිය)');
+    }
+    if (opts.lord && body !== 'Rahu' && body !== 'Ketu') {
+      const owned = LORD.map((l, i) => l === body ? (i - n.lagnaRashi + 12) % 12 + 1 : 0).filter(x => x);
+      const tri = owned.filter(h => [1, 5, 9].includes(h)), dus = owned.filter(h => [6, 8, 12].includes(h));
+      if (tri.length) add(1, 1, 'ත්‍රිකෝණ භාව (' + tri.join(', ') + ') වල අධිපති');
+      else if (dus.length) add(1, -1, 'දුෂ්ථාන භාව (' + dus.join(', ') + ') වල අධිපති');
+    }
+    if (opts.aspect) {
+      for (const o of ALL) {
+        if (o === body) continue;
+        const d = (r - n.pos[o].rashi + 12) % 12 + 1;
+        const asp = ASPECT[o] || [7];
+        if (d !== 1 && asp.includes(d)) {
+          if (isBenefic(n, o)) add(1, 0.5, NAMES[o] + ' ගේ සුබ දෘෂ්ටිය');
+          else add(1, -0.5, NAMES[o] + ' ගේ පාප දෘෂ්ටිය');
+        }
+      }
+    }
+    if (opts.conj) {
+      for (const o of ALL) {
+        if (o === body || n.pos[o].rashi !== r) continue;
+        if ((body === 'Rahu' && o === 'Ketu') || (body === 'Ketu' && o === 'Rahu')) continue;
+        if (isBenefic(n, o)) add(1, 0.5, NAMES[o] + ' එක්ක එක්වී (සුබ)');
+        else if (o !== 'Sun' || !opts.combust) add(1, -0.5, NAMES[o] + ' එක්ක එක්වී (පාප)');
+      }
+    }
+    if (opts.combust && COMBUST[body]) {
+      const sep = Math.abs(((p.lon - n.pos.Sun.lon + 540) % 360) - 180);
+      if (sep < COMBUST[body]) add(1, -1, 'අස්තංගතයි (රවියට අංශක ' + sep.toFixed(0) + ' ක් ළඟින්)');
+    }
+    if (opts.retro && p.retro) add(1, 0.5, 'වක්‍ර ගතියෙන් (අමතර බලය)');
+    if (opts.navamsa) {
+      const nv = Math.floor(p.lon * 9 / 30) % 12;
+      if (nv === r) add(1, 1, 'වර්ගෝත්තමයි (රාශියත් නවාංශයත් එකයි)');
+      else if (ex === nv) add(1, 0.5, 'නවාංශයේ උච්චයි');
+      else if ((ex + 6) % 12 === nv) add(1, -0.5, 'නවාංශයේ නීචයි');
+    }
+    if (opts.moonphase && body === 'Moon') {
+      if (moonBenefic(n)) add(1, 0.5, 'පුර පක්ෂයේ උපත (චන්ද්‍රයා බලවත්)'); else add(1, -0.5, 'අව පක්ෂයේ උපත (චන්ද්‍රයා දුර්වල)');
+    }
+    if (opts.antar && maha && maha !== body) {
+      const d = (r - n.pos[maha].rashi + 12) % 12 + 1;
+      if ([6, 8, 12].includes(d)) add(1, -1, 'මහා දශා අධිපති ' + NAMES[maha] + 'ගේ සිට ' + d + ' වැන්නේ (අමාරු සම්බන්ධයක්)');
+      else if ([1, 4, 5, 7, 9, 10, 11].includes(d)) add(1, 0.5, 'මහා දශා අධිපති ' + NAMES[maha] + 'ගේ සිට ' + d + ' වැන්නේ (හොඳ සම්බන්ධයක්)');
+    }
+    const score = items.reduce((s, x) => s + x[0], 0);
+    const verdict = score >= 1.5 ? ['හොඳ කාලයක් කියලා සලකනවා', 'g'] : score <= -1.5 ? ['අමාරු කාලයක් කියලා සලකනවා', 'b'] : ['මිශ්‍ර ඵල කියලා සලකනවා', 'm'];
+    return { house, score, items, verdict };
+  }
+
+  Object.assign(Ph, { FACTORS, DEFAULTS, judgeFull });
+})(typeof window !== 'undefined' ? window : globalThis);

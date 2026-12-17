@@ -35,7 +35,9 @@ input,select{width:100%;background:var(--card2);color:var(--ink);border:1px soli
 .datebar button{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:10px 14px;font-size:18px}
 .datebar input{flex:1;text-align:center}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12.5px;font-weight:700}
-.pill.g{background:#1c3b2c;color:var(--good)}.pill.m{background:#3b3520;color:var(--gold)}.pill.b{background:#4a2026;color:var(--bad)}
+.pill.g{background:#1c3b2c;color:var(--good)}.fx{display:flex;gap:8px;font-size:13.5px;padding:3px 0;color:var(--ink)}.fx span{flex:0 0 38px;text-align:right;font-weight:700}.fx .up{color:var(--good)}.fx .dn{color:var(--bad)}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.sw input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#f2c14e}.sw b{display:block;font-size:15px}.sw small{color:var(--mut);font-size:12.5px}
+.pill.m{background:#3b3520;color:var(--gold)}.pill.b{background:#4a2026;color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--mut);font-weight:400;font-size:13px}
@@ -94,6 +96,13 @@ svg text{font-family:inherit}
 <!-- ===== GOCHARA ===== -->
 <section class="tab" id="t-goch"><div id="gochOut"></div></section>
 
+<!-- ===== SETTINGS ===== -->
+<section class="tab" id="t-set"><div class="card"><h2>දශා ඵල ගණනය කරන විදිහ</h2>
+  <p class="note">ජ්‍යොතිෂවේදියෙක් සලකලා බලන කරුණු. ටික් කරපු ඒවා විතරක් "හොඳ / මිශ්‍ර / අමාරු" තීරණයට ගන්නවා. මුලින්ම ඔක්කොම ටික් කරලා තියෙන්නේ — ඒක තමයි හොඳම විදිහ.</p>
+  <div id="setList"></div>
+  <button class="btn ghost" onclick="resetFactors()">මුල් සැකසුම් (ඔක්කොම ටික්)</button>
+</div></section>
+
 <div class="card"><p class="note">මේ ඇප් එක සාම්ප්‍රදායික ජ්‍යොතිෂ ක්‍රම (ලාහිරී අයනාංශය, විංශෝත්තරී දශා) අනුව ගණනය කරනවා. ලිත් / පංචාංග පොත් අතර මිනිත්තු කිහිපයක වෙනස් තිබිය හැකියි. ජ්‍යොතිෂය විද්‍යාත්මකව සනාථ වූවක් නොවේ — වැදගත් තීරණ සඳහා එය පමණක් පදනම් කරගන්න එපා.</p></div>
 
 <nav>
@@ -101,6 +110,7 @@ svg text{font-family:inherit}
   <button data-t="me"><span class="i">🪐</span>කේන්දරය</button>
   <button data-t="dasha"><span class="i">⏳</span>දශා</button>
   <button data-t="goch"><span class="i">⚠️</span>ග්‍රහ අපල</button>
+  <button data-t="set"><span class="i">⚙️</span>සැකසුම්</button>
 </nav>
 
 <script src="astronomy.browser.min.js"></script>
@@ -145,6 +155,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   window.scrollTo(0, 0);
   if (b.dataset.t === 'dasha') renderDasha();
   if (b.dataset.t === 'goch') renderGoch();
+  if (b.dataset.t === 'set') renderSet();
 });
 
 function fillPlaces(sel, idx) { sel.innerHTML = PLACES.map((p, i) => `<option value="${i}">${p[0]}</option>`).join(''); sel.value = idx; }
@@ -285,7 +296,7 @@ function renderDasha() {
   </div>`;
   if (cur) {
     h += phalaCard(n, cur.lord, 'මහා දශාව', true);
-    if (curSub && curSub.lord !== cur.lord) h += phalaCard(n, curSub.lord, 'අන්තර් දශාව', false);
+    if (curSub && curSub.lord !== cur.lord) h += phalaCard(n, curSub.lord, 'අන්තර් දශාව', false, cur.lord);
   }
   h += `<div class="card"><h2>සියලු මහා දශා</h2><p class="note">ජන්ම නැකත ${n.dasha.nakshatra}. දශාවක් එබුවම අන්තර් දශා පෙනේවි.</p>`;
   for (const d of n.dasha.list) {
@@ -300,21 +311,23 @@ function renderDasha() {
 }
 
 
+function opts() { return Object.assign({}, Phala.DEFAULTS, store.get('factors', {})); }
 function placeOf(n, lord) {
   const p = n.pos[lord]; const house = (p.rashi - n.lagnaRashi + 12) % 12 + 1;
-  return { p, house, j: Phala.judge(lord, house, p.rashi) };
+  return { p, house, j: Phala.judgeFull(n, lord, opts(), arguments[2]) };
 }
 function verdictPill(n, lord) {
   const { j } = placeOf(n, lord);
   return `<span class="pill ${j.verdict[1]}">${j.verdict[1] === 'g' ? 'හොඳ' : j.verdict[1] === 'b' ? 'අමාරු' : 'මිශ්‍ර'}</span>`;
 }
-function phalaCard(n, lord, kind, full) {
-  const { p, house, j } = placeOf(n, lord); const P = Phala.P[lord];
+function phalaCard(n, lord, kind, full, maha) {
+  const { p, house, j } = placeOf(n, lord, maha); const P = Phala.P[lord];
   return `<div class="card"><h2>${SL.graha[lord]} ${kind} ගැන ජ්‍යොතිෂවේදීන් කියන දේ</h2>
     <div class="row"><span class="k">ඔයාගේ කේන්දරයේ ${SL.graha[lord]}</span><span class="v">${house} වැනි භාවයේ<small>${SL.rashi[p.rashi]} රාශියේ</small></span></div>
     <div class="row"><span class="k">මේ භාවය අයිති</span><span class="v" style="font-weight:400">${Phala.HOUSE[house]}</span></div>
     <div style="margin:10px 0"><span class="pill ${j.verdict[1]}">${j.verdict[0]}</span>
-    ${j.why.length ? `<div class="note" style="margin-top:6px">හේතු: ${j.why.join('; ')}</div>` : ''}</div>
+    <div class="note" style="margin-top:4px">මුළු ලකුණු: ${j.score > 0 ? '+' : ''}${j.score}</div>
+    ${j.items.map(x => `<div class="fx"><span class="${x[0] > 0 ? 'up' : 'dn'}">${x[0] > 0 ? '+' : ''}${x[0]}</span>${x[1]}</div>`).join('')}</div>
     <div class="row"><span class="k">අයිති දේවල්</span><span class="v" style="font-weight:400">${P.theme}</span></div>
     <div class="okbox"><b>හොඳ දේ:</b> ${P.good}</div>
     <div class="apala" style="font-weight:400"><b>පරිස්සම් වෙන්න:</b> ${P.care}</div>
@@ -322,6 +335,16 @@ function phalaCard(n, lord, kind, full) {
     <p class="note">මේවා ජ්‍යොතිෂයේ සාම්ප්‍රදායිකව කියන දේවල් මිසක් ඔප්පු කළ කරුණු නොවේ.</p>
   </div>`;
 }
+
+
+// ================= SETTINGS =================
+function renderSet() {
+  const o = opts();
+  document.getElementById('setList').innerHTML = Phala.FACTORS.map(f =>
+    `<label class="sw"><input type="checkbox" ${o[f[0]] ? 'checked' : ''} onchange="setFactor('${f[0]}', this.checked)"><span><b>${f[1]}</b><small>${f[2]}</small></span></label>`).join('');
+}
+function setFactor(k, v) { const o = opts(); o[k] = v; store.set('factors', o); }
+function resetFactors() { store.set('factors', {}); renderSet(); }
 
 // ================= GOCHARA =================
 function renderGoch() {
