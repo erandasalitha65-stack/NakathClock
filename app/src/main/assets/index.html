@@ -37,6 +37,23 @@ input,select{width:100%;background:var(--card2);color:var(--ink);border:1px soli
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12.5px;font-weight:700}
 .pill.g{background:#1c3b2c;color:var(--good)}.fx{display:flex;gap:8px;font-size:13.5px;padding:3px 0;color:var(--ink)}.fx span{flex:0 0 38px;text-align:right;font-weight:700}.fx .up{color:var(--good)}.fx .dn{color:var(--bad)}
 .sw{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.sw input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#f2c14e}.sw b{display:block;font-size:15px}.sw small{color:var(--mut);font-size:12.5px}
+.modechip{display:table;margin-top:8px;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:13px;color:var(--ink)}
+.modechip span{color:var(--gold);margin-left:6px}
+.hero{text-align:center;padding:20px 14px}.hero.g{background:linear-gradient(135deg,#17392a,#1d1a2c)}.hero.b{background:linear-gradient(135deg,#43202a,#1d1a2c)}.hero.m{background:linear-gradient(135deg,#3a3320,#1d1a2c)}
+.face{font-size:54px;line-height:1.1}.htitle{font-size:21px;font-weight:700;margin:8px 0 4px}
+ul.plain{margin:0;padding-left:20px}ul.plain li{margin:6px 0;line-height:1.5}
+.plaintext{line-height:1.65;margin:6px 0}
+.tl{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}.tl.cur{background:#2c2540;border-radius:10px}
+.tl .f{font-size:24px}.tl .d{flex:1;font-size:14.5px}.tl .d small{display:block;color:var(--mut);font-size:12.5px}
+.calc{border:1px dashed #5a4f86;background:#18152a}
+table.small{font-size:13px}table.small td,table.small th{padding:6px 3px;vertical-align:top}
+.mut{color:var(--mut)}
+.apbox{background:#2e1a22;border-left:4px solid var(--bad);border-radius:10px;padding:11px 12px;margin:8px 0}
+.apt{font-weight:700;color:#ffd0d0}.apt small{font-weight:400;color:var(--mut)}
+.apd{font-size:14px;line-height:1.6;margin:6px 0;color:#e9dfe6}.ape{font-size:14px;margin-top:4px}
+.modes{display:flex;gap:8px}.modes button{flex:1;background:var(--card2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 8px;font:inherit;font-size:22px}
+.modes button b{display:block;font-size:16px;margin-top:4px}.modes button small{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+.modes button.on{border-color:var(--gold);background:#2c2540}
 .pill.m{background:#3b3520;color:var(--gold)}.pill.b{background:#4a2026;color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
@@ -377,11 +394,7 @@ function updateHdr() {
   document.getElementById('hdrSub').textContent = ymd(new Date()) + (b && b.name ? ' · ' + b.name : '');
 }
 
-// ---- start ----
-fillPlaces(document.getElementById('placeToday'), store.get('placeToday', 13));
-document.getElementById('pDate').value = todayStr();
-renderToday(); renderMe(); updateHdr();
-setInterval(() => { if (document.getElementById('t-today').classList.contains('on')) renderToday(); }, 60000);
 </script>
+<script src="modes.js"></script>
 </body>
 </html>
