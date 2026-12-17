@@ -35,7 +35,7 @@ input,select{width:100%;background:var(--card2);color:var(--ink);border:1px soli
 .datebar button{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:10px 14px;font-size:18px}
 .datebar input{flex:1;text-align:center}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12.5px;font-weight:700}
-.pill.g{background:#1c3b2c;color:var(--good)}.pill.b{background:#4a2026;color:var(--bad)}
+.pill.g{background:#1c3b2c;color:var(--good)}.pill.m{background:#3b3520;color:var(--gold)}.pill.b{background:#4a2026;color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--mut);font-weight:400;font-size:13px}
@@ -105,6 +105,7 @@ svg text{font-family:inherit}
 
 <script src="astronomy.browser.min.js"></script>
 <script src="engine.js"></script>
+<script src="phala.js"></script>
 <script>
 const J = window.Jyotisha, SL = J.SL;
 const PLACES = [
@@ -251,7 +252,8 @@ function renderMe() {
   const moon = n.pos.Moon;
   let rows = ORDER.map(k => {
     const p = n.pos[k];
-    return `<tr><td>${SL.graha[k]}${p.retro ? ' <span class="pill b">වක්‍ර</span>' : ''}</td><td>${SL.rashi[p.rashi]}</td><td>${p.deg.toFixed(1)}°</td><td>${SL.nak[p.nak]}</td></tr>`;
+    const hb = (p.rashi - n.lagnaRashi + 12) % 12 + 1;
+    return `<tr><td>${SL.graha[k]}${p.retro ? ' <span class="pill b">වක්‍ර</span>' : ''}</td><td>${SL.rashi[p.rashi]} ${p.deg.toFixed(0)}°</td><td>${hb}</td><td>${SL.nak[p.nak]}</td></tr>`;
   }).join('');
   out.innerHTML = `
   <div class="card"><h2>${b.name ? b.name + 'ගේ ' : ''}කේන්දරය</h2>
@@ -263,7 +265,7 @@ function renderMe() {
     <p class="note" style="text-align:center">* = වක්‍ර ග්‍රහයා</p>
     <button class="btn ghost" onclick="editBirth()">විස්තර වෙනස් කරන්න</button>
   </div>
-  <div class="card"><h2>ග්‍රහ පිහිටීම්</h2><table><tr><th>ග්‍රහයා</th><th>රාශිය</th><th>අංශක</th><th>නැකත</th></tr>${rows}</table></div>`;
+  <div class="card"><h2>ග්‍රහ පිහිටීම්</h2><table><tr><th>ග්‍රහයා</th><th>රාශිය</th><th>භාවය</th><th>නැකත</th></tr>${rows}</table><p class="note">භාවය = ලග්නයේ සිට ගණන් කළ ගෙය (1 = ලග්නය).</p></div>`;
 }
 
 // ================= DASHA =================
@@ -281,16 +283,44 @@ function renderDasha() {
     <div class="note">${ymd(cur.start)} සිට ${ymd(cur.end)} දක්වා (අවුරුදු ${cur.years})</div>
     ${curSub ? `<div class="row" style="margin-top:8px"><span class="k">අන්තර් දශාව</span><span class="v">${SL.graha[curSub.lord]}<small>${ymd(curSub.start)} – ${ymd(curSub.end)}</small></span></div>` : ''}
   </div>`;
+  if (cur) {
+    h += phalaCard(n, cur.lord, 'මහා දශාව', true);
+    if (curSub && curSub.lord !== cur.lord) h += phalaCard(n, curSub.lord, 'අන්තර් දශාව', false);
+  }
   h += `<div class="card"><h2>සියලු මහා දශා</h2><p class="note">ජන්ම නැකත ${n.dasha.nakshatra}. දශාවක් එබුවම අන්තර් දශා පෙනේවි.</p>`;
   for (const d of n.dasha.list) {
     if (d.end < n.utc) continue;
     const isCur = d === cur;
     h += `<div class="dasha ${isCur ? 'cur open' : ''}" onclick="this.classList.toggle('open')">
-      <div class="t"><b>${SL.graha[d.lord]}</b><span class="note">${ymd(d.start < n.utc ? n.utc : d.start)} – ${ymd(d.end)}</span></div>
+      <div class="t"><b>${SL.graha[d.lord]} ${verdictPill(n, d.lord)}</b><span class="note">${ymd(d.start < n.utc ? n.utc : d.start)} – ${ymd(d.end)}</span></div>
       <div class="subs">${d.subs.filter(s => s.end > n.utc).map(s => `<div class="${now >= s.start && now < s.end ? 'cur' : ''}"><span>${SL.graha[d.lord]} / ${SL.graha[s.lord]}</span><span>${ymd(s.start < n.utc ? n.utc : s.start)} – ${ymd(s.end)}</span></div>`).join('')}</div>
     </div>`;
   }
   el.innerHTML = h + '</div>';
+}
+
+
+function placeOf(n, lord) {
+  const p = n.pos[lord]; const house = (p.rashi - n.lagnaRashi + 12) % 12 + 1;
+  return { p, house, j: Phala.judge(lord, house, p.rashi) };
+}
+function verdictPill(n, lord) {
+  const { j } = placeOf(n, lord);
+  return `<span class="pill ${j.verdict[1]}">${j.verdict[1] === 'g' ? 'හොඳ' : j.verdict[1] === 'b' ? 'අමාරු' : 'මිශ්‍ර'}</span>`;
+}
+function phalaCard(n, lord, kind, full) {
+  const { p, house, j } = placeOf(n, lord); const P = Phala.P[lord];
+  return `<div class="card"><h2>${SL.graha[lord]} ${kind} ගැන ජ්‍යොතිෂවේදීන් කියන දේ</h2>
+    <div class="row"><span class="k">ඔයාගේ කේන්දරයේ ${SL.graha[lord]}</span><span class="v">${house} වැනි භාවයේ<small>${SL.rashi[p.rashi]} රාශියේ</small></span></div>
+    <div class="row"><span class="k">මේ භාවය අයිති</span><span class="v" style="font-weight:400">${Phala.HOUSE[house]}</span></div>
+    <div style="margin:10px 0"><span class="pill ${j.verdict[1]}">${j.verdict[0]}</span>
+    ${j.why.length ? `<div class="note" style="margin-top:6px">හේතු: ${j.why.join('; ')}</div>` : ''}</div>
+    <div class="row"><span class="k">අයිති දේවල්</span><span class="v" style="font-weight:400">${P.theme}</span></div>
+    <div class="okbox"><b>හොඳ දේ:</b> ${P.good}</div>
+    <div class="apala" style="font-weight:400"><b>පරිස්සම් වෙන්න:</b> ${P.care}</div>
+    ${full ? `<div class="row"><span class="k">සම්ප්‍රදායික පිළියම්</span><span class="v" style="font-weight:400">${P.remedy}</span></div>` : ''}
+    <p class="note">මේවා ජ්‍යොතිෂයේ සාම්ප්‍රදායිකව කියන දේවල් මිසක් ඔප්පු කළ කරුණු නොවේ.</p>
+  </div>`;
 }
 
 // ================= GOCHARA =================
