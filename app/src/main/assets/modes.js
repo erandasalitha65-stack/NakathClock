@@ -134,6 +134,7 @@ function renderMe() {
     ['රාශිය', SL.rashi[moon.rashi]],
     ['ජන්ම නැකත', SL.nak[moon.nak]]
   ]);
+  if (store.get('ayan', 'lahiri') !== 'lahiri') h += `<div class="apala" style="font-weight:400">⚠️ දැන් පාවිච්චි කරන්නේ <b>${AYAN_NAME[store.get('ayan')]}</b> අයනාංශය. ලංකාවේ ලිත් පොත් සහ Porondam.lk වගේ අඩවි පාවිච්චි කරන්නේ ලාහිරී. <button class="btn ghost" style="margin-top:8px" onclick="setAyan('lahiri')">ලාහිරී වලට මාරු කරන්න</button></div>`;
   h += cuspNote(n, b);
   if (!isExpert()) {
     h += `<p class="note">🔹 <b>ලග්නය</b> = ඔයා උපදින මොහොතේ නැගෙනහිර ක්ෂිතිජයේ තිබුණු රාශිය.<br>
