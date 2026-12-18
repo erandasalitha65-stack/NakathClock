@@ -213,6 +213,7 @@
     }
     h += `</table></div>`;
 
+    h += `<div class="rsec"><h3>ග්‍රහයන්ගේ බලය (ෂඩ්බලය)</h3>${shadbalaHTML(n, true, true)}</div>`;
     h += `<div class="rsec rbreak"><h2>4. ග්‍රහයන් එකින් එක</h2>` + ORDER9.map(bb => planetPara(n, bb)).join('') + `</div>`;
     h += `<div class="rsec rbreak"><h2>5. ජීවිතයේ ක්ෂේත්‍ර 12 (භාව විග්‍රහය)</h2>` + Array.from({ length: 12 }, (_, i) => housePara(n, i + 1)).join('') + `</div>`;
 

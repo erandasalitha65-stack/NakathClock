@@ -144,6 +144,7 @@ function renderMe() {
     <div class="jt">${janmaTable(n, b, 'jtab')}</div>
     <button class="btn" onclick="openReport()">📖 සම්පූර්ණ කේන්දර වාර්තාව (PDF)</button>
     <button class="btn ghost" onclick="editBirth()">විස්තර වෙනස් කරන්න</button></div>`;
+  h += `<div class="card"><h2>💪 ග්‍රහයන්ගේ බලය (ෂඩ්බලය)</h2>${isExpert() ? '' : '<p class="note">හැම ග්‍රහයෙකුම කොච්චර බලවත්ද කියලා ජ්‍යොතිෂයේ මනින ක්‍රමයක්. බලවත් ග්‍රහයෙකුගේ දශාව ශක්තිමත් ප්‍රතිඵල දෙනවා කියලා සලකනවා.</p>'}${shadbalaHTML(n, isExpert(), false)}</div>`;
   if (isExpert()) {
     const t = Astronomy.MakeTime(n.utc), ay = J.ayanamsa(t), gst = Astronomy.SiderealTime(t);
     const ramc = ((gst * 15 + PLACES[b.place][2]) % 360 + 360) % 360;
