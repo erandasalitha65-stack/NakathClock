@@ -141,6 +141,7 @@ function renderMe() {
       🔹 <b>ජන්ම නැකත</b> = උපදිද්දී සඳ තිබුණු නැකත.</p>`;
   }
   h += `<div style="margin-top:12px">${chartSVG(n.lagnaRashi, n.pos)}</div><p class="note" style="text-align:center">* = වක්‍ර ග්‍රහයා</p>
+    <div class="jt">${janmaTable(n, b, 'jtab')}</div>
     <button class="btn" onclick="openReport()">📖 සම්පූර්ණ කේන්දර වාර්තාව (PDF)</button>
     <button class="btn ghost" onclick="editBirth()">විස්තර වෙනස් කරන්න</button></div>`;
   if (isExpert()) {

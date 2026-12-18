@@ -195,7 +195,7 @@
       <tr><td>ජන්ම නැකත</td><td>${NAKS[ml.nak]}, පාදය ${Math.floor((ml.lon % (360 / 27)) / (360 / 108)) + 1}</td></tr>
       <tr><td>ලග්නාධිපති</td><td>${G[LORD[n.lagnaRashi]]}</td></tr><tr><td>රාශි අධිපති</td><td>${G[LORD[ml.rashi]]}</td></tr>
       <tr><td>උපතේදී දශාව</td><td>${G[n.dasha.list[0].lord]}</td></tr>${cur ? `<tr><td>දැන් දශාව</td><td>${G[cur.lord]} / ${G[curSub.lord]}</td></tr>` : ''}</table>
-      ${cuspNote(n, b).replace('class="apala"', 'class="rblk"')}<h3>ලග්නය අනුව ස්වභාවය</h3><p>${R[n.lagnaRashi]} ලග්නයෙන් උපන් අය ගැන ජ්‍යොතිෂයේ කියන්නේ: ${SIGN_TRAIT[n.lagnaRashi]}</p>
+      ${cuspNote(n, b).replace('class="apala"', 'class="rblk"')}${janmaTable(n, b, 'rtab')}<h3>ලග්නය අනුව ස්වභාවය</h3><p>${R[n.lagnaRashi]} ලග්නයෙන් උපන් අය ගැන ජ්‍යොතිෂයේ කියන්නේ: ${SIGN_TRAIT[n.lagnaRashi]}</p>
       <h3>රාශිය අනුව මනස</h3><p>චන්ද්‍රයා ${R[ml.rashi]} රාශියේ ඉන්න නිසා, හැඟීම් සහ මනස ගැන කියන්නේ: ${SIGN_TRAIT[ml.rashi]}</p>
       <h3>ජන්ම නැකත</h3><p>${NAKS[ml.nak]} නැකතින් උපන් අය ගැන කියන ගුණ: ${NAK_TRAIT[ml.nak]}. මේ නැකතේ අධිපති ${G[n.dasha.list[0].lord]}.</p></div>`;
 
