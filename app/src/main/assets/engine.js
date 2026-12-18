@@ -19,6 +19,9 @@
   // Returns offset in minutes for a local civil time in Sri Lanka.
   function slOffsetMin(y, m, d, hh, mi) {
     const k = Date.UTC(y, m - 1, d, hh, mi);
+    // World War II (1942-1945)
+    if (k >= Date.UTC(1942, 0, 5, 0, 0) && k < Date.UTC(1942, 8, 1, 0, 0)) return 360;
+    if (k >= Date.UTC(1942, 8, 1, 0, 0) && k < Date.UTC(1945, 9, 16, 2, 0)) return 390;
     if (k >= Date.UTC(1996, 4, 25, 0, 0) && k < Date.UTC(1996, 9, 26, 0, 30)) return 390;
     if (k >= Date.UTC(1996, 9, 26, 0, 0) && k < Date.UTC(2006, 3, 15, 0, 30)) return 360;
     return 330;
@@ -225,7 +228,7 @@
   }
 
   function natal(b) { // b: {y,m,d,hh,mi,lat,lon}
-    const off = slOffsetMin(b.y, b.m, b.d, b.hh, b.mi);
+    const off = b.force530 ? 330 : slOffsetMin(b.y, b.m, b.d, b.hh, b.mi);
     const utc = new Date(Date.UTC(b.y, b.m - 1, b.d, b.hh, b.mi) - off * 60000);
     const t = A.MakeTime(utc);
     const pos = allPositions(t);

@@ -130,6 +130,7 @@ svg text{font-family:inherit}
       <select id="bHour"></select><select id="bMin"></select><select id="bAmpm"><option value="AM">පෙ.ව.</option><option value="PM">ප.ව.</option></select>
     </div>
     <label>උපන් ස්ථානය (දිස්ත්‍රික්කය)</label><select id="bPlace"></select>
+    <label class="sw" style="border:0"><input type="checkbox" id="bF530"><span><b>උපන් වේලාව UTC+5:30 අනුව ලියා ඇත</b><small>1996–2006 කාලයේ රටේ වේලාව UTC+6 වුණත්, උතුරු / නැගෙනහිර සමහර ප්‍රදේශවල පැරණි වේලාව (+5:30) පාවිච්චි කළා. එවැනි ප්‍රදේශයක උපන් අය සඳහා පමණක් ටික් කරන්න.</small></span></label>
     <label>ලග්නය</label><select id="bLagna"></select>
     <p class="note">ලිත් පොතේ ලග්නය ඇප් එක ගණනය කරන එකට වෙනස් නම් (උපන් වේලාව රාශි දෙකක් අතර මායිමේ නම් මෙහෙම වෙන්න පුළුවන්), ලිත් පොතේ ලග්නය මෙතනින් තෝරන්න.</p>
     <button class="btn" onclick="saveBirth()">සුරකින්න</button>
@@ -245,7 +246,7 @@ function birth() { return store.get('birth', null); }
 function natalNow() {
   const b = birth(); if (!b) return null;
   const pl = PLACES[b.place];
-  const n = J.natal({ y: b.y, m: b.m, d: b.d, hh: b.hh, mi: b.mi, lat: pl[1], lon: pl[2] });
+  const n = J.natal({ y: b.y, m: b.m, d: b.d, hh: b.hh, mi: b.mi, lat: pl[1], lon: pl[2], force530: !!b.f530 });
   n.calcLagnaRashi = n.lagnaRashi;
   if (b.lagna != null && b.lagna !== '' && +b.lagna !== n.lagnaRashi) {
     const L = +b.lagna, c = n.lagnaRashi;
@@ -267,6 +268,7 @@ function initForm() {
     h.value = (b.hh % 12) || 12; mi.value = b.mi; document.getElementById('bAmpm').value = b.hh < 12 ? 'AM' : 'PM';
     document.getElementById('bPlace').value = b.place;
     document.getElementById('bLagna').value = b.lagna == null ? '' : b.lagna;
+    document.getElementById('bF530').checked = !!b.f530;
   }
 }
 function saveBirth() {
@@ -275,7 +277,7 @@ function saveBirth() {
   const [y, m, d] = dv.split('-').map(Number);
   let hh = +document.getElementById('bHour').value % 12;
   if (document.getElementById('bAmpm').value === 'PM') hh += 12;
-  store.set('birth', { name: document.getElementById('bName').value.trim(), y, m, d, hh, mi: +document.getElementById('bMin').value, place: +document.getElementById('bPlace').value, lagna: document.getElementById('bLagna').value === '' ? null : +document.getElementById('bLagna').value });
+  store.set('birth', { name: document.getElementById('bName').value.trim(), y, m, d, hh, mi: +document.getElementById('bMin').value, place: +document.getElementById('bPlace').value, lagna: document.getElementById('bLagna').value === '' ? null : +document.getElementById('bLagna').value, f530: document.getElementById('bF530').checked });
   store.set('formOpen', false);
   renderMe(); updateHdr();
 }
