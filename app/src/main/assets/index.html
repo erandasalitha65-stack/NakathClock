@@ -54,6 +54,34 @@ table.small{font-size:13px}table.small td,table.small th{padding:6px 3px;vertica
 .modes{display:flex;gap:8px}.modes button{flex:1;background:var(--card2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 8px;font:inherit;font-size:22px}
 .modes button b{display:block;font-size:16px;margin-top:4px}.modes button small{display:block;font-size:12px;color:var(--mut);margin-top:3px}
 .modes button.on{border-color:var(--gold);background:#2c2540}
+
+#reportOverlay{display:none;position:fixed;inset:0;z-index:50;background:#f4efe6;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.rbar{position:sticky;top:0;display:flex;gap:8px;padding:10px;background:#5b1f2a;z-index:2}
+.rbar button{flex:1;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:700;background:#fff;color:#5b1f2a}
+.rbar .rpdf{background:#f2c14e;color:#3a2600}
+.rwait{text-align:center;padding:60px 20px;color:#555}
+.rdoc{color:#222;font-size:14.5px;line-height:1.7;padding:6px 12px 40px;max-width:780px;margin:auto}
+.rdoc h1{font-size:24px;color:#5b1f2a;margin:8px 0}.rdoc h2{font-size:19px;color:#5b1f2a;border-bottom:2px solid #d9b35a;padding-bottom:4px;margin:22px 0 10px}
+.rdoc h3{font-size:16px;color:#7a3a00;margin:14px 0 6px}.rdoc h4{font-size:15px;margin:0 0 4px;color:#333}
+.rdoc p{margin:5px 0}.rdoc ul{margin:4px 0;padding-left:20px}
+.rcover{text-align:center;background:#fff;border:2px solid #d9b35a;border-radius:14px;padding:26px 14px;margin:10px 0}
+.rlogo{font-size:46px}.rcover h2{border:0;color:#333}
+.rsec{background:#fff;border-radius:12px;padding:10px 14px;margin:12px 0}
+.rtab{border-collapse:collapse;width:100%;font-size:14px}.rtab td,.rtab th{border:1px solid #e2d7c3;padding:5px 7px;text-align:left}.rtab th{background:#f6ecd8}
+.rblk,.rsub,.ryr{border-left:3px solid #d9b35a;padding:4px 10px;margin:10px 0}
+.rsh{font-weight:700;color:#5b1f2a}.rsh span{font-weight:400;color:#777;font-size:13px;margin-left:6px}
+.rdasha{border:1px solid #e2d7c3;border-radius:10px;padding:8px 12px;margin:12px 0}
+.rsm{color:#777;font-size:12.5px}
+.rp{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;font-weight:700;vertical-align:middle}
+.rp.g{background:#d9f2e4;color:#17663d}.rp.b{background:#fbdcdc;color:#9b1c1c}.rp.m{background:#f6ecc8;color:#7a5a00}
+.rcharts{display:flex;flex-wrap:wrap;gap:10px}.rchart{flex:1 1 45%;min-width:150px;text-align:center}.rct{font-weight:700;font-size:13px;color:#5b1f2a;margin-bottom:4px}.rct small{font-weight:400;color:#777}
+@media print{
+  body.rpt>*:not(#reportOverlay){display:none!important}
+  body.rpt{background:#fff;padding:0}
+  #reportOverlay{position:static;overflow:visible;background:#fff}
+  .rbar{display:none}.rsec{border-radius:0;padding:0}.rbreak{break-before:page}
+  .rblk,.rsub,.ryr,.rchart,.rtab tr{break-inside:avoid}
+}
 .pill.m{background:#3b3520;color:var(--gold)}.pill.b{background:#4a2026;color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
@@ -396,5 +424,7 @@ function updateHdr() {
 
 </script>
 <script src="modes.js"></script>
+<script src="report.js"></script>
+<div id="reportOverlay"></div>
 </body>
 </html>
