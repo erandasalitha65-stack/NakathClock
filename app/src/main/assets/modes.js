@@ -340,7 +340,12 @@ function renderSet() {
 function setAyan(k) { store.set('ayan', k); J.setAyanamsa(k); rerender(); }
 
 // =============== START ===============
-fillPlaces(document.getElementById('placeToday'), store.get('placeToday', 13));
-document.getElementById('pDate').value = todayStr();
-renderToday(); renderMe(); updateHdr();
-setInterval(() => { if (document.getElementById('t-today').classList.contains('on')) renderToday(); }, 60000);
+// run after every script file has loaded (janma.js, shadbala.js, report.js come after this file)
+window.addEventListener('DOMContentLoaded', function () {
+  fillPlaces(document.getElementById('placeToday'), store.get('placeToday', 13));
+  document.getElementById('pDate').value = todayStr();
+  try { renderToday(); } catch (e) { console.error(e); }
+  try { renderMe(); } catch (e) { console.error(e); document.getElementById('meOut').innerHTML = '<div class="card apala">දෝෂයක්: ' + e.message + '</div>'; }
+  updateHdr();
+  setInterval(() => { if (document.getElementById('t-today').classList.contains('on')) renderToday(); }, 60000);
+});
