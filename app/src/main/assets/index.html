@@ -22,7 +22,7 @@ header .sub{color:var(--mut);font-size:13px;margin-top:2px}
 .rahu{background:linear-gradient(135deg,#4a1f2e,#2a1730);border:1px solid #6b2a42}
 .rahu .now{color:var(--bad);font-weight:700}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d0b15;border-top:1px solid var(--line);z-index:5}
-nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 2px 11px;font:inherit;font-size:12.5px}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 1px 11px;font:inherit;font-size:11px;white-space:nowrap}
 nav button .i{display:block;font-size:20px;margin-bottom:2px}
 nav button.on{color:var(--gold)}
 .tab{display:none}.tab.on{display:block}
@@ -83,6 +83,7 @@ table.small{font-size:13px}table.small td,table.small th{padding:6px 3px;vertica
   .rblk,.rsub,.ryr,.rchart,.rtab tr{break-inside:avoid}
 }
 .jt h3{color:var(--gold);font-size:15px;margin:16px 0 6px}.jtab{width:100%;border-collapse:collapse;font-size:14px}.jtab td{padding:7px 4px;border-bottom:1px solid var(--line)}.jtab td:first-child{color:var(--mut)}.jtab td:last-child{text-align:right}
+.por{padding:9px 0;border-bottom:1px solid var(--line)}.por .pt{font-size:15px}
 .pill.m{background:#3b3520;color:var(--gold)}.pill.b{background:#4a2026;color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
@@ -125,6 +126,7 @@ svg text{font-family:inherit}
 <section class="tab" id="t-me">
   <div class="card" id="birthForm"><h2>මගේ උපන් විස්තර</h2>
     <label>නම</label><input id="bName" placeholder="නම">
+    <label>ස්ත්‍රී / පුරුෂ</label><select id="bGender"><option value="">තෝරන්න</option><option value="M">පුරුෂ</option><option value="F">ස්ත්‍රී</option></select>
     <label>උපන් දිනය</label><input type="date" id="bDate">
     <label>උපන් වේලාව</label>
     <div class="two">
@@ -146,6 +148,8 @@ svg text{font-family:inherit}
 <section class="tab" id="t-goch"><div id="gochOut"></div></section>
 
 <!-- ===== SETTINGS ===== -->
+<section class="tab" id="t-por"><div id="porOut"></div></section>
+
 <section class="tab" id="t-set"><div class="card"><h2>දශා ඵල ගණනය කරන විදිහ</h2>
   <p class="note">ජ්‍යොතිෂවේදියෙක් සලකලා බලන කරුණු. ටික් කරපු ඒවා විතරක් "හොඳ / මිශ්‍ර / අමාරු" තීරණයට ගන්නවා. මුලින්ම ඔක්කොම ටික් කරලා තියෙන්නේ — ඒක තමයි හොඳම විදිහ.</p>
   <div id="setList"></div>
@@ -159,6 +163,7 @@ svg text{font-family:inherit}
   <button data-t="me"><span class="i">🪐</span>කේන්දරය</button>
   <button data-t="dasha"><span class="i">⏳</span>දශා</button>
   <button data-t="goch"><span class="i">⚠️</span>ග්‍රහ අපල</button>
+  <button data-t="por"><span class="i">💑</span>පොරොන්දම්</button>
   <button data-t="set"><span class="i">⚙️</span>සැකසුම්</button>
 </nav>
 
@@ -205,6 +210,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   if (b.dataset.t === 'dasha') renderDasha();
   if (b.dataset.t === 'goch') renderGoch();
   if (b.dataset.t === 'set') renderSet();
+  if (b.dataset.t === 'por') renderPorondam();
 });
 
 function fillPlaces(sel, idx) { sel.innerHTML = PLACES.map((p, i) => `<option value="${i}">${p[0]}</option>`).join(''); sel.value = idx; }
@@ -270,6 +276,7 @@ function initForm() {
     document.getElementById('bPlace').value = b.place;
     document.getElementById('bLagna').value = b.lagna == null ? '' : b.lagna;
     document.getElementById('bF530').checked = !!b.f530;
+    document.getElementById('bGender').value = b.gender || '';
   }
 }
 function saveBirth() {
@@ -278,7 +285,7 @@ function saveBirth() {
   const [y, m, d] = dv.split('-').map(Number);
   let hh = +document.getElementById('bHour').value % 12;
   if (document.getElementById('bAmpm').value === 'PM') hh += 12;
-  store.set('birth', { name: document.getElementById('bName').value.trim(), y, m, d, hh, mi: +document.getElementById('bMin').value, place: +document.getElementById('bPlace').value, lagna: document.getElementById('bLagna').value === '' ? null : +document.getElementById('bLagna').value, f530: document.getElementById('bF530').checked });
+  store.set('birth', { name: document.getElementById('bName').value.trim(), y, m, d, hh, mi: +document.getElementById('bMin').value, place: +document.getElementById('bPlace').value, lagna: document.getElementById('bLagna').value === '' ? null : +document.getElementById('bLagna').value, f530: document.getElementById('bF530').checked, gender: document.getElementById('bGender').value });
   store.set('formOpen', false);
   renderMe(); updateHdr();
 }
@@ -440,6 +447,7 @@ function updateHdr() {
 <script src="modes.js"></script>
 <script src="janma.js"></script>
 <script src="shadbala.js"></script>
+<script src="porondam.js"></script>
 <script src="report.js"></script>
 <div id="reportOverlay"></div>
 </body>

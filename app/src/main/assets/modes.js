@@ -10,6 +10,7 @@ function rerender() {
   if (on === 'dasha') renderDasha();
   if (on === 'goch') renderGoch();
   if (on === 'set') renderSet();
+  if (on === 'por') renderPorondam();
 }
 
 // ---------- small helpers ----------
