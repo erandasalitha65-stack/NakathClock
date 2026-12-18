@@ -122,8 +122,15 @@
     const r = (n.lagnaRashi + h - 1) % 12, lord = LORD[r], lh = hOf(n, n.pos[lord].rashi);
     const occ = ORDER9.filter(b => n.pos[b].rashi === r);
     let s = 0, why = [];
-    if (KENDRA.includes(lh) || TRIKONA.includes(lh)) { s++; why.push(`අධිපති ${G[lord]} කේන්ද්‍ර/ත්‍රිකෝණයක (${lh})`); }
-    if (DUSTHANA.includes(lh) && !DUSTHANA.includes(h)) { s--; why.push(`අධිපති ${G[lord]} දුෂ්ථානයක (${lh})`); }
+    const dus = DUSTHANA.includes(h);
+    if (!dus) {
+      if (KENDRA.includes(lh) || TRIKONA.includes(lh)) { s++; why.push(`අධිපති ${G[lord]} කේන්ද්‍ර/ත්‍රිකෝණයක (${lh})`); }
+      if (DUSTHANA.includes(lh)) { s--; why.push(`අධිපති ${G[lord]} දුෂ්ථානයක (${lh})`); }
+    } else {
+      // 6/8/12 are "problem" houses: their lord in another dusthana weakens the problems (vipareeta)
+      if (DUSTHANA.includes(lh)) { s++; why.push(`දුෂ්ථානාධිපති ${G[lord]} තවත් දුෂ්ථානයක (${lh}) - ගැටලු අඩු වෙනවා කියලා සලකනවා`); }
+      else if (KENDRA.includes(lh) || TRIKONA.includes(lh)) { s -= 0.5; why.push(`දුෂ්ථානාධිපති ${G[lord]} කේන්ද්‍ර/ත්‍රිකෝණයක (${lh}) - මේ භාවයේ කරුණු ජීවිතයේ ඉස්මතු වෙනවා`); }
+    }
     for (const b of occ) {
       if (BENEFIC[b] && !DUSTHANA.includes(h)) { s += 0.5; why.push(`සුබ ග්‍රහ ${G[b]} මෙහි`); }
       if (!BENEFIC[b] && ![3, 6, 10, 11].includes(h)) { s -= 0.5; why.push(`පාප ග්‍රහ ${G[b]} මෙහි`); }
@@ -132,17 +139,19 @@
     const c = s >= 1 ? 'g' : s <= -1 ? 'b' : 'm';
     let t = `${h} වැනි භාවය (${AREA[h]}) ${R[r]} රාශියයි. එහි අධිපති ${G[lord]}, ඉන්නේ ${lh} වැනි භාවයේ. `;
     t += occ.length ? `මේ භාවයේ ${occ.map(b => G[b]).join(', ')} ඉන්නවා. ` : 'මේ භාවයේ ග්‍රහයන් නැහැ. ';
-    t += c === 'g' ? `${AREA[h]} ජීවිතයේ ශක්තිමත් ක්ෂේත්‍රයක් කියලා සලකනවා.` : c === 'b' ? `${AREA[h]} ගැන වැඩි අවධානයක් දෙන්න ඕනි ක්ෂේත්‍රයක් කියලා සලකනවා.` : `${AREA[h]} මිශ්‍ර ප්‍රතිඵල දෙන ක්ෂේත්‍රයක් කියලා සලකනවා.`;
+    if (dus) t += c === 'g' ? `මේ භාවයෙන් කියවෙන ගැටලු (${AREA[h]}) අඩුවෙන් බලපානවා කියලා සලකනවා.` : c === 'b' ? `${AREA[h]} ගැන වැඩි අවධානයක් දෙන්න ඕනි කියලා සලකනවා.` : `${AREA[h]} ගැන සාමාන්‍ය බලපෑමක් කියලා සලකනවා.`;
+    else t += c === 'g' ? `${AREA[h]} ජීවිතයේ ශක්තිමත් ක්ෂේත්‍රයක් කියලා සලකනවා.` : c === 'b' ? `${AREA[h]} ගැන වැඩි අවධානයක් දෙන්න ඕනි ක්ෂේත්‍රයක් කියලා සලකනවා.` : `${AREA[h]} මිශ්‍ර ප්‍රතිඵල දෙන ක්ෂේත්‍රයක් කියලා සලකනවා.`;
     return `<div class="rblk"><h4>${h}. ${AREA[h]} ${pill(c)}</h4><p>${t}</p><p class="rsm">${why.join(' · ') || 'විශේෂ බලපෑමක් නැහැ'}</p></div>`;
   }
 
   function antarPara(n, maha, sub) {
+    const st = sub.start < n.utc ? n.utc : sub.start;
     const pj = periodJudge(n, maha, sub.lord), hA = hOf(n, n.pos[sub.lord].rashi), rel = (n.pos[sub.lord].rashi - n.pos[maha].rashi + 12) % 12 + 1;
     const PA = Phala.P[sub.lord];
     let t = `${G[sub.lord]} අන්තර් දශාවේදී ${PA.theme} ගැන අවධානය යොමු වෙනවා කියලා කියනවා. ${G[sub.lord]} ඔයාගේ කේන්දරයේ ${hA} වැනි භාවයේ ඉන්න නිසා ${AREA[hA]} ගැන සිදුවීම් ඉස්මතු වෙනවා කියලා සලකනවා. `;
     if (sub.lord !== maha) t += [6, 8, 12].includes(rel) ? `${G[sub.lord]}, ${G[maha]}ගේ සිට ${rel} වැන්නේ නිසා මේ දෙදෙනාගේ සම්බන්ධය අමාරුයි කියලා සලකනවා. ` : `${G[sub.lord]}, ${G[maha]}ගේ සිට ${rel} වැන්නේ. `;
     t += pj.c === 'g' ? `හොඳ දේ: ${PA.good}` : pj.c === 'b' ? `පරිස්සම් වෙන්න: ${PA.care}` : `හොඳ දේ: ${PA.good} පරිස්සම් වෙන්න: ${PA.care}`;
-    return `<div class="rsub"><div class="rsh">${G[maha]} / ${G[sub.lord]} <span>${dshort(sub.start)} – ${dshort(sub.end)}</span> ${pill(pj.c)}</div><p>${t}</p></div>`;
+    return `<div class="rsub"><div class="rsh">${G[maha]} / ${G[sub.lord]} <span>${dshort(st)} – ${dshort(sub.end)}</span> ${pill(pj.c)}</div><p>${t}</p></div>`;
   }
 
   function yearPara(n, year, t, age) {
@@ -207,7 +216,7 @@
     for (const d of n.dasha.list) {
       if (d.end < n.utc || d.start > end100) continue;
       const j = Phala.judgeFull(n, d.lord, opts()), c = verdictC(j.score), PM = Phala.P[d.lord], hh = hOf(n, P[d.lord].rashi);
-      h += `<div class="rdasha"><h3>${G[d.lord]} මහා දශාව ${pill(c)}</h3><p class="rsm">${dshort(d.start < n.utc ? n.utc : d.start)} – ${dshort(d.end)} · අවුරුදු ${d.years}</p>
+      h += `<div class="rdasha"><h3>${G[d.lord]} මහා දශාව ${pill(c)}</h3><p class="rsm">${dshort(d.start < n.utc ? n.utc : d.start)} – ${dshort(d.end)} · ${d.start < n.utc ? 'උපතේදී ඉතිරි: ' + ymdSpan(d.end - n.utc) + ' (මුළු දශාව අවුරුදු ' + d.years + ')' : 'අවුරුදු ' + d.years}</p>
         <p>${G[d.lord]} කාලය ${PM.theme} සම්බන්ධයි. ${G[d.lord]} ඔයාගේ කේන්දරයේ ${hh} වැනි භාවයේ (${AREA[hh]}) ඉන්න නිසා මේ කාලය පුරාම එම ක්ෂේත්‍රය ඉස්මතු වෙනවා කියලා සලකනවා.</p>
         <p><b>හොඳ දේ:</b> ${PM.good}</p><p><b>පරිස්සම් වෙන්න:</b> ${PM.care}</p><p><b>සම්ප්‍රදායික පිළියම්:</b> ${PM.remedy}</p>`;
       for (const s of d.subs) if (s.end > n.utc && s.start < end100) h += antarPara(n, d.lord, s);
