@@ -13,6 +13,18 @@ function rerender() {
 }
 
 // ---------- small helpers ----------
+const AYAN_NAME = { lahiri: 'ලාහිරී (චිත්‍රපක්ෂ)', raman: 'රාමන් (B.V. Raman)', kp: 'කෘෂ්ණමූර්ති (KP)' };
+J.setAyanamsa(store.get('ayan', 'lahiri'));
+function birthTimeText(b) { let h = b.hh % 12 || 12; return (b.hh < 12 ? 'පෙ.ව. ' : 'ප.ව. ') + h + ':' + String(b.mi).padStart(2, '0'); }
+// how many minutes of birth time move the lagna into the next / previous sign
+function cuspNote(n, b) {
+  if (n.lagnaManual) return `<div class="okbox">ලග්නය ලිත් පොත අනුව <b>${SL.rashi[n.lagnaRashi]}</b> ලෙස තෝරා ඇත (ඇප් එක ගණනය කළේ ${SL.rashi[n.calcLagnaRashi]}).</div>`;
+  const d = n.lagna % 30, edge = Math.min(d, 30 - d);
+  if (edge > 1) return '';
+  const mins = Math.max(1, Math.round(edge * 4));
+  const other = d > 15 ? SL.rashi[(n.lagnaRashi + 1) % 12] : SL.rashi[(n.lagnaRashi + 11) % 12];
+  return `<div class="apala" style="font-weight:400">⚠️ ලග්නය ${SL.rashi[n.lagnaRashi]} රාශියේ අන්තයේමයි (${d.toFixed(2)}°). උපන් වේලාව මිනිත්තු ${mins}ක් ${d > 15 ? 'පසු' : 'කලින්'} නම්, හෝ ජ්‍යොතිෂවේදියා වෙනත් අයනාංශයක් පාවිච්චි කළොත්, ලග්නය <b>${other}</b> වෙනවා. ලිත් පොතේ ලග්නය වෙනස් නම් "විස්තර වෙනස් කරන්න" ඔබලා ලිත් පොතේ ලග්නය තෝරන්න.</div>`;
+}
 const NAME = SL.graha;
 function dms(x) {
   const d = Math.floor(x), mf = (x - d) * 60, m = Math.floor(mf), s = Math.round((mf - m) * 60);
@@ -117,11 +129,12 @@ function renderMe() {
   if (!b || showForm) { out.innerHTML = ''; return; }
   const n = natalNow(), moon = n.pos.Moon;
   let h = `<div class="card"><h2>${b.name ? b.name + 'ගේ ' : ''}කේන්දරය</h2>` + kv([
-    ['උපන්', `${b.y}-${b.m}-${b.d} · ${hm(n.utc)}<small>${PLACES[b.place][0]}</small>`],
+    ['උපන්', `${b.y}-${b.m}-${b.d} · ${birthTimeText(b)}<small>${PLACES[b.place][0]}${n.offsetMin !== 330 ? ' · එවකට වේලාව UTC+' + (n.offsetMin / 60) : ''}</small>`],
     ['ලග්නය', SL.rashi[n.lagnaRashi]],
     ['රාශිය', SL.rashi[moon.rashi]],
     ['ජන්ම නැකත', SL.nak[moon.nak]]
   ]);
+  h += cuspNote(n, b);
   if (!isExpert()) {
     h += `<p class="note">🔹 <b>ලග්නය</b> = ඔයා උපදින මොහොතේ නැගෙනහිර ක්ෂිතිජයේ තිබුණු රාශිය.<br>
       🔹 <b>රාශිය</b> = ඔයා උපදිද්දී සඳ තිබුණු රාශිය. පත්තරේ "ලග්න පලාපල" / "රාශි පලාපල" බලන්නේ මේවා අනුවයි.<br>
@@ -312,12 +325,17 @@ function renderSet() {
       <button class="${!ex ? 'on' : ''}" onclick="setMode('simple')">👤<b>සාමාන්‍ය</b><small>ජ්‍යොතිෂය නොදන්න කෙනෙකුට සරලව</small></button>
       <button class="${ex ? 'on' : ''}" onclick="setMode('expert')">🔭<b>ජ්‍යොතිෂවේදී</b><small>ස්ඵුට, ගණනය කළ හැටි, ලකුණු සියල්ල</small></button>
     </div></div>`;
+  const ay = store.get('ayan', 'lahiri');
+  h += `<div class="card"><h2>අයනාංශය</h2><p class="note">ලංකාවේ බොහෝ ජ්‍යොතිෂවේදීන් ලාහිරී පාවිච්චි කරනවා. ලිත් පොතේ ලග්නය හෝ ග්‍රහ රාශි ඇප් එකට වඩා වෙනස් නම් අනිත් ඒවා තෝරලා බලන්න.</p>` +
+    Object.keys(AYAN_NAME).map(k => `<label class="sw"><input type="radio" name="ayan" ${ay === k ? 'checked' : ''} onchange="setAyan('${k}')"><span><b>${AYAN_NAME[k]}</b><small>${k === 'lahiri' ? 'මුල් සැකසුම' : k === 'raman' ? 'ලාහිරීට වඩා අංශක 1.43ක් අඩුයි' : 'ලාහිරීට වඩා අංශක 0.1ක් පමණ අඩුයි'}</small></span></label>`).join('') + `</div>`;
   h += `<div class="card"><h2>දශා ඵල ගණනය කරන විදිහ</h2>
     <p class="note">ජ්‍යොතිෂවේදියෙක් සලකන කරුණු. ටික් කරපු ඒවා විතරක් "හොඳ / මිශ්‍ර / අමාරු" තීරණයට ගන්නවා. මුලින් ඔක්කොම ටික් කරලා — ඒක තමයි හොඳම විදිහ.</p>` +
     Phala.FACTORS.map(f => `<label class="sw"><input type="checkbox" ${o[f[0]] ? 'checked' : ''} onchange="setFactor('${f[0]}', this.checked)"><span><b>${f[1]}</b><small>${f[2]}</small></span></label>`).join('') +
     `<button class="btn ghost" onclick="resetFactors()">මුල් සැකසුම් (ඔක්කොම ටික්)</button></div>`;
   document.getElementById('t-set').innerHTML = h;
 }
+
+function setAyan(k) { store.set('ayan', k); J.setAyanamsa(k); rerender(); }
 
 // =============== START ===============
 fillPlaces(document.getElementById('placeToday'), store.get('placeToday', 13));

@@ -25,9 +25,12 @@
   }
 
   // ---------- positions ----------
-  function ayanamsa(t) { // Lahiri (Chitrapaksha) approx, degrees
+  const AYAN = { lahiri: 0, raman: 1.43, kp: 0.1 }; // offsets from Lahiri (approx.)
+  let ayanOff = 0;
+  function setAyanamsa(name) { ayanOff = AYAN[name] || 0; }
+  function ayanamsa(t) { // Lahiri (Chitrapaksha) approx, degrees, minus chosen offset
     const T = (t.tt + 36524.5) / 36525; // centuries since J1900.0
-    return 22.460148 + 1.396042 * T + 0.000308 * T * T;
+    return 22.460148 + 1.396042 * T + 0.000308 * T * T - ayanOff;
   }
   function tropLon(body, t) {
     if (body === 'Sun') return A.SunPosition(t).elon;
@@ -230,6 +233,6 @@
     return { utc, offsetMin: off, pos, lagna, lagnaRashi: Math.floor(lagna / 30), dasha: dasha(utc, pos.Moon.lon) };
   }
 
-  const api = { SL, BODIES, panchanga, natal, gochara, allPositions, nextSignChange, ayanamsa, slOffsetMin, sid, ascendant };
+  const api = { setAyanamsa, SL, BODIES, panchanga, natal, gochara, allPositions, nextSignChange, ayanamsa, slOffsetMin, sid, ascendant };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Jyotisha = api;
 })(typeof window !== 'undefined' ? window : globalThis);

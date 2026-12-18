@@ -130,6 +130,8 @@ svg text{font-family:inherit}
       <select id="bHour"></select><select id="bMin"></select><select id="bAmpm"><option value="AM">පෙ.ව.</option><option value="PM">ප.ව.</option></select>
     </div>
     <label>උපන් ස්ථානය (දිස්ත්‍රික්කය)</label><select id="bPlace"></select>
+    <label>ලග්නය</label><select id="bLagna"></select>
+    <p class="note">ලිත් පොතේ ලග්නය ඇප් එක ගණනය කරන එකට වෙනස් නම් (උපන් වේලාව රාශි දෙකක් අතර මායිමේ නම් මෙහෙම වෙන්න පුළුවන්), ලිත් පොතේ ලග්නය මෙතනින් තෝරන්න.</p>
     <button class="btn" onclick="saveBirth()">සුරකින්න</button>
   </div>
   <div id="meOut"></div>
@@ -243,19 +245,28 @@ function birth() { return store.get('birth', null); }
 function natalNow() {
   const b = birth(); if (!b) return null;
   const pl = PLACES[b.place];
-  return J.natal({ y: b.y, m: b.m, d: b.d, hh: b.hh, mi: b.mi, lat: pl[1], lon: pl[2] });
+  const n = J.natal({ y: b.y, m: b.m, d: b.d, hh: b.hh, mi: b.mi, lat: pl[1], lon: pl[2] });
+  n.calcLagnaRashi = n.lagnaRashi;
+  if (b.lagna != null && b.lagna !== '' && +b.lagna !== n.lagnaRashi) {
+    const L = +b.lagna, c = n.lagnaRashi;
+    n.lagna = L === (c + 1) % 12 ? L * 30 + 0.01 : L === (c + 11) % 12 ? L * 30 + 29.99 : L * 30 + 15;
+    n.lagnaRashi = L; n.lagnaManual = true;
+  }
+  return n;
 }
 function initForm() {
   const h = document.getElementById('bHour'), mi = document.getElementById('bMin');
   h.innerHTML = Array.from({ length: 12 }, (_, i) => `<option>${i + 1}</option>`).join('');
   mi.innerHTML = Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, '0')}</option>`).join('');
   fillPlaces(document.getElementById('bPlace'), 23);
+  document.getElementById('bLagna').innerHTML = '<option value="">ඇප් එක ගණනය කරන එක (ස්වයංක්‍රීය)</option>' + SL.rashi.map((r, i) => `<option value="${i}">${r} (ලිත් පොත අනුව)</option>`).join('');
   const b = birth();
   if (b) {
     document.getElementById('bName').value = b.name || '';
     document.getElementById('bDate').value = `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`;
     h.value = (b.hh % 12) || 12; mi.value = b.mi; document.getElementById('bAmpm').value = b.hh < 12 ? 'AM' : 'PM';
     document.getElementById('bPlace').value = b.place;
+    document.getElementById('bLagna').value = b.lagna == null ? '' : b.lagna;
   }
 }
 function saveBirth() {
@@ -264,7 +275,7 @@ function saveBirth() {
   const [y, m, d] = dv.split('-').map(Number);
   let hh = +document.getElementById('bHour').value % 12;
   if (document.getElementById('bAmpm').value === 'PM') hh += 12;
-  store.set('birth', { name: document.getElementById('bName').value.trim(), y, m, d, hh, mi: +document.getElementById('bMin').value, place: +document.getElementById('bPlace').value });
+  store.set('birth', { name: document.getElementById('bName').value.trim(), y, m, d, hh, mi: +document.getElementById('bMin').value, place: +document.getElementById('bPlace').value, lagna: document.getElementById('bLagna').value === '' ? null : +document.getElementById('bLagna').value });
   store.set('formOpen', false);
   renderMe(); updateHdr();
 }

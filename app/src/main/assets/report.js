@@ -170,22 +170,22 @@
     const P = n.pos, ml = P.Moon, age0 = b.y;
     const now = Date.now(), cur = n.dasha.list.find(d => now >= d.start && now < d.end), curSub = cur && cur.subs.find(s => now >= s.start && now < s.end);
     let h = `<div class="rcover"><div class="rlogo">🪔</div><h1>සම්පූර්ණ ජන්ම කේන්දර වාර්තාව</h1><h2>${b.name || ''}</h2>
-      <p>උපන්: ${b.y}-${b.m}-${b.d} · ${hm(n.utc)} · ${PLACES[b.place][0]}</p><p>සකස් කළේ: ${ymd(new Date())} · නැකත් ඔරලෝසුව</p>
-      <p class="rsm">ලාහිරී අයනාංශය · විංශෝත්තරී දශා · සම්පූර්ණ රාශි භාව</p></div>`;
+      <p>උපන්: ${b.y}-${b.m}-${b.d} · ${birthTimeText(b)} · ${PLACES[b.place][0]}</p><p>සකස් කළේ: ${ymd(new Date())} · නැකත් ඔරලෝසුව</p>
+      <p class="rsm">${AYAN_NAME[store.get('ayan', 'lahiri')]} අයනාංශය · විංශෝත්තරී දශා · සම්පූර්ණ රාශි භාව</p></div>`;
 
     h += `<div class="rsec"><h2>1. ඔබ ගැන කෙටියෙන්</h2><table class="rtab">
-      <tr><td>ලග්නය</td><td>${R[n.lagnaRashi]} (${(n.lagna % 30).toFixed(1)}°)</td></tr><tr><td>රාශිය (චන්ද්‍ර)</td><td>${R[ml.rashi]}</td></tr>
+      <tr><td>ලග්නය</td><td>${R[n.lagnaRashi]} ${n.lagnaManual ? '(ලිත් පොත අනුව)' : '(' + (n.lagna % 30).toFixed(1) + '°)'}</td></tr><tr><td>රාශිය (චන්ද්‍ර)</td><td>${R[ml.rashi]}</td></tr>
       <tr><td>ජන්ම නැකත</td><td>${NAKS[ml.nak]}, පාදය ${Math.floor((ml.lon % (360 / 27)) / (360 / 108)) + 1}</td></tr>
       <tr><td>ලග්නාධිපති</td><td>${G[LORD[n.lagnaRashi]]}</td></tr><tr><td>රාශි අධිපති</td><td>${G[LORD[ml.rashi]]}</td></tr>
       <tr><td>උපතේදී දශාව</td><td>${G[n.dasha.list[0].lord]}</td></tr>${cur ? `<tr><td>දැන් දශාව</td><td>${G[cur.lord]} / ${G[curSub.lord]}</td></tr>` : ''}</table>
-      <h3>ලග්නය අනුව ස්වභාවය</h3><p>${R[n.lagnaRashi]} ලග්නයෙන් උපන් අය ගැන ජ්‍යොතිෂයේ කියන්නේ: ${SIGN_TRAIT[n.lagnaRashi]}</p>
+      ${cuspNote(n, b).replace('class="apala"', 'class="rblk"')}<h3>ලග්නය අනුව ස්වභාවය</h3><p>${R[n.lagnaRashi]} ලග්නයෙන් උපන් අය ගැන ජ්‍යොතිෂයේ කියන්නේ: ${SIGN_TRAIT[n.lagnaRashi]}</p>
       <h3>රාශිය අනුව මනස</h3><p>චන්ද්‍රයා ${R[ml.rashi]} රාශියේ ඉන්න නිසා, හැඟීම් සහ මනස ගැන කියන්නේ: ${SIGN_TRAIT[ml.rashi]}</p>
       <h3>ජන්ම නැකත</h3><p>${NAKS[ml.nak]} නැකතින් උපන් අය ගැන කියන ගුණ: ${NAK_TRAIT[ml.nak]}. මේ නැකතේ අධිපති ${G[n.dasha.list[0].lord]}.</p></div>`;
 
     h += `<div class="rsec rbreak"><h2>2. කේන්දර සටහන් (වර්ග කේන්දර)</h2><p>එක් එක් වර්ග කේන්දරය ජීවිතයේ එක් එක් ක්ෂේත්‍රයක් ගැන විශේෂයෙන් බලන්න පාවිච්චි කරනවා.</p><div class="rcharts">`;
     for (const [d, name, use] of VARGA) {
       const sg = {}; for (const bb of ORDER9) sg[bb] = varga(P[bb].lon, d);
-      h += chart(varga(n.lagna, d), sg, `${name}<br><small>${use}</small>`);
+      h += chart(d === 1 ? n.lagnaRashi : varga(n.lagna, d), sg, `${name}<br><small>${use}</small>`);
     }
     h += `</div></div>`;
 
